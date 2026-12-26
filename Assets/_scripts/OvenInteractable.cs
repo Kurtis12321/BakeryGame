@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Rendering;
 
 [RequireComponent(typeof(BoxCollider))]
 public class OvenInteractable : MonoBehaviour
@@ -169,8 +170,16 @@ public class OvenInteractable : MonoBehaviour
 
     private void SetEmission(Renderer target, Color color)
     {
-        if (target == null || target.sharedMaterial == null || !target.sharedMaterial.HasProperty("_EmissionColor"))
+        Material material = target != null ? target.sharedMaterial : null;
+        if (material == null || !material.HasProperty("_EmissionColor"))
             return;
+
+        if (material.shader != null)
+        {
+            LocalKeyword emissionKeyword = new LocalKeyword(material.shader, "_EMISSION");
+            if (emissionKeyword.isValid)
+                material.EnableKeyword(emissionKeyword);
+        }
 
         target.GetPropertyBlock(emissionProperties);
         emissionProperties.SetColor("_EmissionColor", color);
